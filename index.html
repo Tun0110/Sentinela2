@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema Hospitalar</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="container">
+    <img src="logo.png" class="logo" alt="Logo do hospital">
+    <h2>🏥 Sistema Hospitalar</h2>
+
+    <form id="formLogin">
+        <input id="usuario" placeholder="Usuário" autocomplete="username" required>
+        <input id="senha" type="password" placeholder="Senha"
+               autocomplete="current-password" required>
+        <button type="submit">Entrar</button>
+    </form>
+
+    <p id="mensagem" role="status"></p>
+</main>
+
+<script>
+document.getElementById("formLogin").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const usuario = document.getElementById("usuario").value.trim();
+    const senha = document.getElementById("senha").value;
+    const mensagem = document.getElementById("mensagem");
+
+    try {
+        const resposta = await fetch("/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ usuario, senha })
+        });
+
+        const data = await resposta.json();
+
+        if (!resposta.ok || data.erro) {
+            throw new Error(data.erro || "Usuário ou senha inválidos.");
+        }
+
+        const paginas = {
+            atendimento: "atendimento.html",
+            triagem: "triagem.html",
+            medico: "medico.html"
+        };
+
+        if (!paginas[data.tipo]) {
+            throw new Error("Setor não reconhecido pelo sistema.");
+        }
+
+        window.location.href = paginas[data.tipo];
+    } catch (erro) {
+        mensagem.textContent = erro.message;
+    }
+});
+/*
+// Atalho para abrir a administração.
+// Para uso real, proteja a página admin com autenticação e autorização no servidor.
+window.addEventListener("keydown", e => {
+    if (e.ctrlKey && e.altKey && e.key === "a" || e.key === "A")) {
+        e.preventDefault();
+        window.location.href = "admin.html";
+    }
+});
+*/
+
+// Atalho secreto: Ctrl + Alt + A redireciona para admin.html
+window.addEventListener("keydown", function(e) {
+  if (e.ctrlKey && e.altKey && (e.key === "a" || e.key === "A")) {
+    e.preventDefault();
+    window.location.href = "admin.html";
+  }
+});
+</script>
+</body>
+</html>
