@@ -1,101 +1,610 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Creative Squad - Atendimento</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<main class="container">
-    <h2>Atendimento</h2>
 
-    <form id="formAtendimento">
-        <input id="nome" placeholder="Nome completo" required>
-        <input type="text"id="cpf"name="cpf"placeholder="CPF"maxlength="11"inputmode="numeric"autocomplete="off"required>
+    <style>
+        /* ========================================
+           SENTINELA — ATENDIMENTO
+           Estilo hospitalar moderno e acolhedor
+        ======================================== */
 
-        <select id="tipo" required>
-            <option value="">Selecione o tipo de atendimento</option>
-            <option value="Convenio">Convênio</option>
-            <option value="Particular">Particular</option>
-            <option value="Publico">Público</option>
-        </select>
-
-        <label for="foto">Foto (opcional)</label>
-        <input type="file" id="foto" accept="image/*">
-
-        <button type="submit">Cadastrar paciente</button>
-    </form>
-
-    <p id="mensagem" role="status"></p>
-</main>
-
-
-<script>
-const campoCPF = document.getElementById("cpf");
-const formulario = document.getElementById("formAtendimento");
-const mensagem = document.getElementById("mensagem");
-
-// Permite somente números e limita o CPF a 11 dígitos
-campoCPF.addEventListener("input", () => {
-    campoCPF.value = campoCPF.value
-        .replace(/\D/g, "")
-        .slice(0, 11);
-});
-
-formulario.addEventListener("submit", async (e) => {
-    e.preventDefault();
-
-    const nome = document.getElementById("nome").value.trim();
-    const cpf = campoCPF.value.trim();
-    const tipo = document.getElementById("tipo").value;
-
-    // Verifica se os campos foram preenchidos
-    if (!nome || !cpf || !tipo) {
-        mensagem.textContent = "Preencha todos os campos.";
-        return;
-    }
-
-    // Verifica se o CPF possui exatamente 11 dígitos
-    if (cpf.length !== 11) {
-        mensagem.textContent = "O CPF deve conter exatamente 11 dígitos.";
-        campoCPF.focus();
-        return;
-    }
-
-    const paciente = {
-        nome: nome,
-        cpf: cpf,
-        tipo: tipo
-    };
-
-    try {
-        mensagem.textContent = "Cadastrando paciente...";
-
-        const resposta = await fetch("/atendimento", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(paciente)
-        });
-
-        const dados = await resposta.json();
-
-        if (!resposta.ok) {
-            throw new Error(dados.erro || "Erro ao cadastrar paciente.");
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
-        mensagem.textContent =
-            "Paciente enviado para a fila de triagem.";
+        :root {
+            --azul: #287fa3;
+            --azul-escuro: #205c78;
+            --azul-claro: #e8f5fa;
+            --turquesa: #45b8ad;
+            --verde: #328e80;
+            --branco: #ffffff;
+            --texto: #314b5b;
+            --cinza: #718795;
+            --borda: #dce9ef;
+            --fundo: #f3f8fb;
+            --sombra: 0 12px 35px rgba(38, 91, 115, 0.10);
+        }
 
-        formulario.reset();
+        body {
+            min-height: 100vh;
+            padding: 35px 18px;
 
-    } catch (erro) {
-        mensagem.textContent =
-            "Não foi possível cadastrar: " + erro.message;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: var(--texto);
+
+            background:
+                radial-gradient(circle at 10% 15%, #d9f2f8 0, transparent 28%),
+                radial-gradient(circle at 90% 85%, #d8f4ec 0, transparent 28%),
+                var(--fundo);
+        }
+
+        /* PAINEL PRINCIPAL */
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 38px;
+
+            background: var(--branco);
+
+            border: 1px solid var(--borda);
+            border-radius: 22px;
+
+            box-shadow: var(--sombra);
+        }
+
+        /* CABEÇALHO */
+
+        .header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .logo {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 15px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background: var(--azul-claro);
+            border: 1px solid #c9e8ed;
+            border-radius: 18px;
+
+            color: var(--turquesa);
+            font-size: 32px;
+        }
+
+        h2 {
+            margin-bottom: 9px;
+
+            color: var(--azul-escuro);
+            font-size: 27px;
+            font-weight: 750;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitulo {
+            color: var(--cinza);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* FORMULÁRIO */
+
+        #formAtendimento {
+            display: flex;
+            flex-direction: column;
+            gap: 17px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            color: var(--azul-escuro);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        #formAtendimento input,
+        #formAtendimento select {
+            width: 100%;
+            min-height: 49px;
+            padding: 13px 15px;
+
+            background: #f8fbfd;
+            color: var(--texto);
+
+            border: 1px solid var(--borda);
+            border-radius: 11px;
+
+            font-family: inherit;
+            font-size: 14px;
+
+            outline: none;
+
+            transition:
+                border 0.2s,
+                box-shadow 0.2s,
+                background 0.2s;
+        }
+
+        #formAtendimento input::placeholder {
+            color: #91a5b0;
+        }
+
+        #formAtendimento input:focus,
+        #formAtendimento select:focus {
+            background: var(--branco);
+            border-color: var(--turquesa);
+
+            box-shadow: 0 0 0 4px
+                rgba(69, 184, 173, 0.13);
+        }
+
+        #formAtendimento select {
+            cursor: pointer;
+        }
+
+        /* CAMPO DE FOTO */
+
+        .foto-container {
+            padding: 16px;
+
+            background: #f5fafc;
+            border: 1px dashed #b8d5df;
+            border-radius: 12px;
+        }
+
+        .foto-container label {
+            display: block;
+            margin-bottom: 10px;
+
+            color: var(--azul-escuro);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        #formAtendimento input[type="file"] {
+            min-height: auto;
+            padding: 10px;
+
+            background: var(--branco);
+            border: 1px solid var(--borda);
+
+            font-size: 13px;
+        }
+
+        #formAtendimento input[type="file"]::file-selector-button {
+            margin-right: 10px;
+            padding: 8px 12px;
+
+            background: var(--azul-claro);
+            color: var(--azul-escuro);
+
+            border: none;
+            border-radius: 7px;
+
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .foto-ajuda {
+            display: block;
+            margin-top: 9px;
+
+            color: var(--cinza);
+            font-size: 12px;
+        }
+
+        /* BOTÃO */
+
+        #formAtendimento button {
+            width: 100%;
+            min-height: 50px;
+            margin-top: 5px;
+            padding: 14px 18px;
+
+            background: linear-gradient(
+                135deg,
+                #328eaf,
+                #35aaa2
+            );
+
+            color: var(--branco);
+
+            border: none;
+            border-radius: 11px;
+
+            font-size: 15px;
+            font-weight: 700;
+            font-family: inherit;
+
+            cursor: pointer;
+
+            box-shadow: 0 5px 13px
+                rgba(50, 142, 175, 0.20);
+
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #formAtendimento button:hover:not(:disabled) {
+            transform: translateY(-2px);
+
+            box-shadow: 0 8px 18px
+                rgba(50, 142, 175, 0.28);
+        }
+
+        #formAtendimento button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        #formAtendimento button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        /* MENSAGENS */
+
+        #mensagem {
+            min-height: 22px;
+            margin-top: 18px;
+            padding: 0;
+
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.6;
+
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        #mensagem.sucesso {
+            color: #27856f;
+        }
+
+        #mensagem.erro {
+            color: #c04444;
+        }
+
+        #mensagem.aviso {
+            color: #a57718;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px 12px;
+                align-items: flex-start;
+            }
+
+            .container {
+                padding: 26px 19px;
+                border-radius: 17px;
+                margin-top: 15px;
+            }
+
+            h2 {
+                font-size: 23px;
+            }
+
+            .logo {
+                width: 58px;
+                height: 58px;
+                font-size: 28px;
+            }
+        }
+
+        /* ACESSIBILIDADE */
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 3px solid rgba(69, 184, 173, 0.45);
+            outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="container">
+
+    <!-- CABEÇALHO -->
+
+    <header class="header">
+
+        <div class="logo">✚</div>
+
+        <h2>Atendimento</h2>
+
+        <p class="subtitulo">
+            Cadastro e identificação de pacientes
+        </p>
+
+    </header>
+
+    <!-- FORMULÁRIO -->
+
+    <form id="formAtendimento">
+
+        <div class="form-group">
+
+            <label for="nome">Nome completo</label>
+
+            <input
+                type="text"
+                id="nome"
+                name="nome"
+                placeholder="Digite o nome completo"
+                autocomplete="name"
+                required
+            >
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="cpf">CPF</label>
+
+            <input
+                type="text"
+                id="cpf"
+                name="cpf"
+                placeholder="Digite os 11 números do CPF"
+                maxlength="11"
+                inputmode="numeric"
+                autocomplete="off"
+                required
+            >
+
+        </div>
+
+        <div class="form-group">
+
+            <label for="tipo">Tipo de atendimento</label>
+
+            <select id="tipo" name="tipo" required>
+
+                <option value="">
+                    Selecione o tipo de atendimento
+                </option>
+
+                <option value="Convenio">Convênio</option>
+
+                <option value="Particular">Particular</option>
+
+                <option value="Publico">Público</option>
+
+            </select>
+
+        </div>
+
+        <div class="form-group foto-container">
+
+            <label for="foto">📷 Foto do paciente (opcional)</label>
+
+            <input
+                type="file"
+                id="foto"
+                name="foto"
+                accept="image/*"
+            >
+
+            <span class="foto-ajuda">
+                Selecione uma imagem, caso necessário.
+            </span>
+
+        </div>
+
+        <button type="submit" id="btnCadastrar">
+            Cadastrar paciente
+        </button>
+
+    </form>
+
+    <p id="mensagem" role="status" aria-live="polite"></p>
+
+</main>
+
+<script>
+    // =====================================
+    // ELEMENTOS DO HTML
+    // =====================================
+
+    const campoCPF = document.getElementById("cpf");
+    const formulario = document.getElementById("formAtendimento");
+    const mensagem = document.getElementById("mensagem");
+    const botao = document.getElementById("btnCadastrar");
+
+    // =====================================
+    // MENSAGENS
+    // =====================================
+
+    function mostrarMensagem(texto, tipo = "aviso") {
+
+        mensagem.textContent = texto;
+
+        mensagem.className = tipo;
     }
-});
+
+    // =====================================
+    // FORMATAÇÃO DO CPF
+    // =====================================
+
+    campoCPF.addEventListener("input", () => {
+
+        campoCPF.value = campoCPF.value
+            .replace(/\D/g, "")
+            .slice(0, 11);
+
+    });
+
+    // =====================================
+    // CADASTRAR PACIENTE
+    // =====================================
+
+    formulario.addEventListener("submit", async (e) => {
+
+        e.preventDefault();
+
+        const nome = document.getElementById("nome").value.trim();
+
+        const cpf = campoCPF.value.trim();
+
+        const tipo = document.getElementById("tipo").value;
+
+        // VERIFICAR CAMPOS
+
+        if (!nome || !cpf || !tipo) {
+
+            mostrarMensagem(
+                "Preencha todos os campos obrigatórios.",
+                "aviso"
+            );
+
+            return;
+        }
+
+        // VALIDAR CPF
+
+        if (cpf.length !== 11 || !/^\d{11}$/.test(cpf)) {
+
+            mostrarMensagem(
+                "O CPF deve conter exatamente 11 números.",
+                "erro"
+            );
+
+            campoCPF.focus();
+
+            return;
+        }
+
+        // DADOS DO PACIENTE
+
+        const paciente = {
+            nome: nome,
+            cpf: cpf,
+            tipo: tipo
+        };
+
+        try {
+
+            // BLOQUEAR ENVIO DUPLICADO
+
+            botao.disabled = true;
+
+            botao.textContent = "Cadastrando...";
+
+            mostrarMensagem(
+                "Enviando cadastro do paciente...",
+                "aviso"
+            );
+
+            // ENVIAR PARA O SERVIDOR
+
+            const resposta = await fetch("/atendimento", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(paciente)
+
+            });
+
+            // TRATAR RESPOSTA
+
+            const texto = await resposta.text();
+
+            let dados = {};
+
+            if (texto.trim()) {
+
+                try {
+
+                    dados = JSON.parse(texto);
+
+                } catch {
+
+                    throw new Error(
+                        "O servidor retornou uma resposta inválida."
+                    );
+
+                }
+
+            }
+
+            if (!resposta.ok) {
+
+                throw new Error(
+                    dados.erro || "Erro ao cadastrar paciente."
+                );
+
+            }
+
+            // SUCESSO
+
+            mostrarMensagem(
+                dados.mensagem ||
+                "Paciente enviado para a fila de triagem.",
+                "sucesso"
+            );
+
+            formulario.reset();
+
+        } catch (erro) {
+
+            // ERRO
+
+            mostrarMensagem(
+                "Não foi possível cadastrar: " + erro.message,
+                "erro"
+            );
+
+        } finally {
+
+            // LIBERAR BOTÃO
+
+            botao.disabled = false;
+
+            botao.textContent = "Cadastrar paciente";
+
+        }
+
+    });
 </script>
+
 </body>
 </html>

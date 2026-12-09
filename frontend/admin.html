@@ -1,24 +1,382 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Administração - Sistema Hospitalar</title>
-    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* ========================================
+           SISTEMA HOSPITALAR
+           Estilo moderno, acolhedor e profissional
+        ======================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --azul: #287fa3;
+            --azul-escuro: #205c78;
+            --azul-claro: #e8f5fa;
+            --turquesa: #45b8ad;
+            --verde-claro: #e8f8f3;
+            --branco: #ffffff;
+            --texto: #314b5b;
+            --cinza: #718795;
+            --borda: #dce9ef;
+            --sombra: 0 12px 35px rgba(38, 91, 115, 0.10);
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 40px 20px;
+
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: var(--texto);
+
+            background:
+                radial-gradient(circle at 10% 15%, #d9f2f8 0, transparent 28%),
+                radial-gradient(circle at 90% 85%, #d8f4ec 0, transparent 28%),
+                #f3f8fb;
+        }
+
+        /* CONTAINER PRINCIPAL */
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            padding: 38px;
+
+            background: var(--branco);
+            border: 1px solid rgba(220, 233, 239, 0.9);
+            border-radius: 22px;
+
+            box-shadow: var(--sombra);
+        }
+
+        /* LINK DE VOLTAR */
+
+        .container > a {
+            display: inline-block;
+            margin-bottom: 25px;
+
+            color: var(--azul);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+
+            transition: color 0.2s, transform 0.2s;
+        }
+
+        .container > a:hover {
+            color: var(--azul-escuro);
+            transform: translateX(-3px);
+        }
+
+        /* BOTÃO ALMOXARIFADO */
+
+        .btn-almoxarifado {
+            display: block;
+            width: 100%;
+            margin-bottom: 32px;
+            padding: 14px 18px;
+
+            background: var(--verde-claro);
+            color: #287d71;
+
+            border: 1px solid #c8e9df;
+            border-radius: 12px;
+
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+
+            transition: 0.2s ease;
+        }
+
+        .btn-almoxarifado:hover {
+            background: #d8f2e9;
+            transform: translateY(-2px);
+        }
+
+        /* TÍTULOS */
+
+        h2 {
+            margin-bottom: 25px;
+            color: var(--azul-escuro);
+            font-size: 26px;
+            font-weight: 750;
+            letter-spacing: -0.5px;
+        }
+
+        h2::before {
+            content: "✚";
+
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+
+            width: 34px;
+            height: 34px;
+            margin-right: 10px;
+
+            background: var(--azul-claro);
+            color: var(--turquesa);
+            border-radius: 10px;
+
+            font-size: 19px;
+            vertical-align: middle;
+        }
+
+        h3 {
+            margin: 25px 0 18px;
+            color: var(--azul-escuro);
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        /* FORMULÁRIO */
+
+        #formUsuario {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        #formUsuario input,
+        #formUsuario select {
+            width: 100%;
+            min-height: 49px;
+            padding: 13px 15px;
+
+            background: #f8fbfd;
+            color: var(--texto);
+
+            border: 1px solid var(--borda);
+            border-radius: 11px;
+
+            font-family: inherit;
+            font-size: 14px;
+
+            outline: none;
+
+            transition:
+                border 0.2s,
+                box-shadow 0.2s,
+                background 0.2s;
+        }
+
+        #formUsuario input::placeholder {
+            color: #91a5b0;
+        }
+
+        #formUsuario input:focus,
+        #formUsuario select:focus {
+            background: var(--branco);
+            border-color: var(--turquesa);
+
+            box-shadow: 0 0 0 4px
+                rgba(69, 184, 173, 0.13);
+        }
+
+        #formUsuario select {
+            cursor: pointer;
+        }
+
+        /* BOTÃO CADASTRAR */
+
+        #formUsuario button {
+            min-height: 49px;
+            margin-top: 5px;
+            padding: 13px 18px;
+
+            background: linear-gradient(
+                135deg,
+                #328eaf,
+                #35aaa2
+            );
+
+            color: var(--branco);
+
+            border: none;
+            border-radius: 11px;
+
+            font-size: 15px;
+            font-weight: 700;
+            font-family: inherit;
+
+            cursor: pointer;
+
+            box-shadow: 0 5px 13px
+                rgba(50, 142, 175, 0.20);
+
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #formUsuario button:hover {
+            transform: translateY(-2px);
+
+            box-shadow: 0 8px 18px
+                rgba(50, 142, 175, 0.28);
+        }
+
+        #formUsuario button:active {
+            transform: scale(0.98);
+        }
+
+        /* MENSAGENS */
+
+        #mensagem {
+            min-height: 20px;
+            margin-top: 16px;
+
+            color: #328e80;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        /* DIVISÓRIA */
+
+        hr {
+            height: 1px;
+            margin: 25px 0;
+
+            background: var(--borda);
+            border: none;
+        }
+
+        /* LISTA DE USUÁRIOS */
+
+        #listaUsuarios {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+
+            color: var(--cinza);
+            font-size: 14px;
+        }
+
+        /* CARTÕES DOS USUÁRIOS */
+
+        #listaUsuarios .card {
+            padding: 17px 18px;
+
+            background: #f7fbfd;
+
+            border: 1px solid var(--borda);
+            border-left: 4px solid var(--turquesa);
+            border-radius: 12px;
+
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #listaUsuarios .card:hover {
+            transform: translateY(-2px);
+
+            box-shadow: 0 5px 15px
+                rgba(38, 91, 115, 0.08);
+        }
+
+        #listaUsuarios .card p {
+            margin: 5px 0;
+
+            color: var(--texto);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        #listaUsuarios .card p:first-child {
+            font-weight: 700;
+            color: var(--azul-escuro);
+        }
+
+        /* ACESSIBILIDADE */
+
+        button:focus-visible,
+        a:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 3px solid
+                rgba(69, 184, 173, 0.45);
+
+            outline-offset: 3px;
+        }
+
+        /* RESPONSIVIDADE */
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .container {
+                padding: 25px 19px;
+                border-radius: 17px;
+            }
+
+            h2 {
+                font-size: 22px;
+            }
+
+            h3 {
+                font-size: 18px;
+            }
+        }
+
+        /* REDUÇÃO DE ANIMAÇÕES */
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition: none !important;
+            }
+        }
+    </style>
 </head>
+
 <body>
+
     <main class="container">
+
         <a href="index.html">← Voltar para o login</a>
-        <button type="button" class="btn-almoxarifado" onclick="window.location.href='almoxarifado.html'">📦Acessar Almoxarifado</button>
+
+        <button
+            type="button"
+            class="btn-almoxarifado"
+            onclick="window.location.href='almoxarifado.html'"
+        >
+            📦 Acessar Almoxarifado
+        </button>
 
         <h2>Cadastrar Usuário</h2>
 
         <form id="formUsuario">
-            <input id="usuario" type="text"
-                   placeholder="Nome de usuário (login)" required>
 
-            <input id="senha" type="password"
-                   placeholder="Senha" required>
+            <input
+                id="usuario"
+                type="text"
+                placeholder="Nome de usuário (login)"
+                required
+            >
+
+            <input
+                id="senha"
+                type="password"
+                placeholder="Senha"
+                required
+            >
 
             <select id="tipo" required>
                 <option value="">Selecione o setor</option>
@@ -27,81 +385,121 @@
                 <option value="medico">Médico</option>
             </select>
 
-            <button type="submit">Cadastrar Usuário</button>
+            <button type="submit">
+                Cadastrar Usuário
+            </button>
+
         </form>
 
         <p id="mensagem" role="status"></p>
+
         <hr>
 
         <h3>Usuários cadastrados</h3>
-        <div id="listaUsuarios">Carregando usuários...</div>
+
+        <div id="listaUsuarios">
+            Carregando usuários...
+        </div>
+
     </main>
 
-<script>
-const form = document.getElementById("formUsuario");
-const mensagem = document.getElementById("mensagem");
-const lista = document.getElementById("listaUsuarios");
+    <script>
+        const form = document.getElementById("formUsuario");
+        const mensagem = document.getElementById("mensagem");
+        const lista = document.getElementById("listaUsuarios");
 
-form.addEventListener("submit", async (e) => {
-    e.preventDefault();
+        // CADASTRAR USUÁRIO
 
-    const usuario = document.getElementById("usuario").value.trim();
-    const senha = document.getElementById("senha").value;
-    const tipo = document.getElementById("tipo").value;
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
 
-    try {
-        const resposta = await fetch("/usuarios", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ usuario, senha, tipo })
+            const usuario = document.getElementById("usuario").value.trim();
+            const senha = document.getElementById("senha").value;
+            const tipo = document.getElementById("tipo").value;
+
+            try {
+                const resposta = await fetch("/usuarios", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        usuario,
+                        senha,
+                        tipo
+                    })
+                });
+
+                const dados = await resposta.json();
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        dados.erro || "Não foi possível cadastrar."
+                    );
+                }
+
+                mensagem.textContent =
+                    "Usuário cadastrado com sucesso!";
+
+                form.reset();
+
+                await carregarUsuarios();
+
+            } catch (erro) {
+                mensagem.textContent =
+                    "Erro: " + erro.message;
+            }
         });
 
-        const dados = await resposta.json();
+        // CARREGAR USUÁRIOS
 
-        if (!resposta.ok) {
-            throw new Error(dados.erro || "Não foi possível cadastrar.");
+        async function carregarUsuarios() {
+            try {
+                const resposta = await fetch("/usuarios");
+
+                if (!resposta.ok) {
+                    throw new Error(
+                        "Falha ao carregar usuários."
+                    );
+                }
+
+                const usuarios = await resposta.json();
+
+                lista.replaceChildren();
+
+                if (!usuarios.length) {
+                    lista.textContent =
+                        "Nenhum usuário cadastrado.";
+                    return;
+                }
+
+                usuarios.forEach(u => {
+                    const card = document.createElement("div");
+                    card.className = "card";
+
+                    const nome = document.createElement("p");
+                    nome.textContent =
+                        "Usuário: " + u.usuario;
+
+                    const setor = document.createElement("p");
+                    setor.textContent =
+                        "Setor: " + u.tipo;
+
+                    card.append(nome, setor);
+
+                    lista.appendChild(card);
+                });
+
+            } catch (erro) {
+                lista.textContent =
+                    "Erro ao carregar a lista. Verifique o servidor.";
+            }
         }
 
-        mensagem.textContent = "Usuário cadastrado com sucesso!";
-        form.reset();
-        await carregarUsuarios();
-    } catch (erro) {
-        mensagem.textContent = "Erro: " + erro.message;
-    }
-});
+        // INICIALIZAÇÃO
 
-async function carregarUsuarios() {
-    try {
-        const resposta = await fetch("/usuarios");
-        if (!resposta.ok) throw new Error("Falha ao carregar usuários.");
+        carregarUsuarios();
+    </script>
 
-        const usuarios = await resposta.json();
-        lista.replaceChildren();
-
-        if (!usuarios.length) {
-            lista.textContent = "Nenhum usuário cadastrado.";
-            return;
-        }
-
-        usuarios.forEach(u => {
-            const card = document.createElement("div");
-            card.className = "card";
-
-            const nome = document.createElement("p");
-            nome.textContent = "Usuário: " + u.usuario;
-
-            const setor = document.createElement("p");
-            setor.textContent = "Setor: " + u.tipo;
-
-            card.append(nome, setor);
-            lista.appendChild(card);
-        });
-    } catch (erro) {
-        lista.textContent = "Erro ao carregar a lista. Verifique o servidor.";
-    }
-}
-
-carregarUsuarios();
-</script>
 </body>
 </html>
